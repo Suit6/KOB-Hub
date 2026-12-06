@@ -2,9 +2,9 @@
   "name": "KOB Hub",
   "short_name": "KOB Hub",
   "start_url": "./",
-  "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "display": "fullscreen",
+  "background_color": "#c8b496",
+  "theme_color": "#c8b496",
   "icons": [
     {
       "src": "icon.png",
