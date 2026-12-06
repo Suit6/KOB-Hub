@@ -7,7 +7,7 @@
 
   <!-- Android Meta -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#c8b496">
 
   <!-- Apple iOS Meta -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,9 +25,11 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #ffffff;
+      background-color: #c8b496;
     }
     iframe {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
       border: none;
@@ -101,4 +103,12 @@
     if (savedUser) {
       loadApp(savedUser);
     } else {
-      picker.style
+      picker.style.display = 'flex';
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
