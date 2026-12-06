@@ -33,27 +33,72 @@
       border: none;
       display: block;
     }
+    #picker {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #111111;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      z-index: 9999;
+    }
+    #picker h2 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .picker-buttons {
+      display: flex;
+      gap: 16px;
+    }
+    .picker-btn {
+      padding: 16px 36px;
+      font-size: 18px;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .btn-rob {
+      background: #3b82f6;
+    }
+    .btn-kay {
+      background: #ec4899;
+    }
   </style>
 </head>
 <body>
+  <div id="picker">
+    <h2>Who's using this phone?</h2>
+    <div class="picker-buttons">
+      <button class="picker-btn btn-rob" onclick="selectUser('Rob')">Rob</button>
+      <button class="picker-btn btn-kay" onclick="selectUser('Kay')">Kay</button>
+    </div>
+  </div>
+
   <iframe id="appFrame" allow="clipboard-read; clipboard-write; camera; geolocation"></iframe>
 
   <script>
     const baseUrl = "https://script.google.com/macros/s/AKfycbxBwJnYYRMyFUoS54n_VRDegofr1P7XVvGSHqsjUugn_ccTmC9R6yAL7NZgEdMnCab7/exec";
-    const params = new URLSearchParams(window.location.search);
-    const urlUser = params.get('user');
-
-    if (urlUser) {
-      localStorage.setItem('kob_user', urlUser);
-    }
-
-    const activeUser = urlUser || localStorage.getItem('kob_user');
     const iframe = document.getElementById('appFrame');
-    iframe.src = activeUser ? `${baseUrl}?user=${encodeURIComponent(activeUser)}` : baseUrl;
+    const picker = document.getElementById('picker');
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
+    function loadApp(user) {
+      picker.style.display = 'none';
+      iframe.src = `${baseUrl}?user=${encodeURIComponent(user)}`;
     }
-  </script>
-</body>
-</html>
+
+    function selectUser(user) {
+      localStorage.setItem('kob_user', user);
+      loadApp(user);
+    }
+
+    const savedUser = localStorage.getItem('kob_user');
+    if (savedUser) {
+      loadApp(savedUser);
+    } else {
+      picker.style
