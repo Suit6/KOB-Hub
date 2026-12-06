@@ -1,113 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#c8b496" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>KOB Hub</title>
-
-  <!-- Android Meta -->
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#c8b496">
-
-  <!-- Apple iOS Meta -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="KOB Hub">
-  <link rel="apple-touch-icon" href="icon.png">
-
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
     html, body {
+      margin: 0;
+      padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
       background-color: #c8b496;
     }
-    iframe {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
+    #appFrame {
       display: block;
-    }
-    #picker {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: #111111;
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 24px;
-      z-index: 9999;
-    }
-    #picker h2 {
-      font-size: 22px;
-      font-weight: 700;
-    }
-    .picker-buttons {
-      display: flex;
-      gap: 16px;
-    }
-    .picker-btn {
-      padding: 16px 36px;
-      font-size: 18px;
-      font-weight: 700;
+      width: 100%;
+      height: 100dvh;
       border: none;
-      border-radius: 14px;
-      color: #ffffff;
-      cursor: pointer;
-    }
-    .btn-rob {
-      background: #3b82f6;
-    }
-    .btn-kay {
-      background: #ec4899;
     }
   </style>
 </head>
 <body>
-  <div id="picker">
-    <h2>Who's using this phone?</h2>
-    <div class="picker-buttons">
-      <button class="picker-btn btn-rob" onclick="selectUser('Rob')">Rob</button>
-      <button class="picker-btn btn-kay" onclick="selectUser('Kay')">Kay</button>
-    </div>
-  </div>
-
-  <iframe id="appFrame" allow="clipboard-read; clipboard-write; camera; geolocation"></iframe>
+  <iframe id="appFrame" title="KOB Hub" allow="camera; microphone"></iframe>
 
   <script>
-    const baseUrl = "https://script.google.com/macros/s/AKfycbxBwJnYYRMyFUoS54n_VRDegofr1P7XVvGSHqsjUugn_ccTmC9R6yAL7NZgEdMnCab7/exec";
-    const iframe = document.getElementById('appFrame');
-    const picker = document.getElementById('picker');
+    // [ACTION_REQUIRED]: Update with your deployed Apps Script Web App URL
+    const WEB_APP_URL = 'INSERT_WEB_APP_URL_HERE';
 
-    function loadApp(user) {
-      picker.style.display = 'none';
-      iframe.src = `${baseUrl}?user=${encodeURIComponent(user)}`;
-    }
+    // Forward ?u= or ?user= query parameters (e.g. Rob / Kay) to the Apps Script web app
+    const params = new URLSearchParams(window.location.search);
+    const userParam = params.get('u') || params.get('user');
+    const frameSrc = userParam
+      ? WEB_APP_URL + '?u=' + encodeURIComponent(userParam)
+      : WEB_APP_URL;
 
-    function selectUser(user) {
-      localStorage.setItem('kob_user', user);
-      loadApp(user);
-    }
-
-    const savedUser = localStorage.getItem('kob_user');
-    if (savedUser) {
-      loadApp(savedUser);
-    } else {
-      picker.style.display = 'flex';
-    }
+    document.getElementById('appFrame').src = frameSrc;
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('Service Worker registered:', reg.scope))
+          .catch(err => console.error('Service Worker registration failed:', err));
+      });
     }
   </script>
 </body>
