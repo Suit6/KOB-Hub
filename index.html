@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#c8b496" />
+  <meta name="theme-color" content="#F5EBDD" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>KOB Hub</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -19,7 +19,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #c8b496;
+      background-color: #F5EBDD;
     }
     #appFrame {
       display: block;
@@ -27,9 +27,51 @@
       height: 100dvh;
       border: none;
     }
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #F5EBDD;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+    }
+    .loader-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loader-dahlia {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      animation: dahliaPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes dahliaPulse {
+      0%, 100% {
+        opacity: 0.82;
+        transform: scale(0.96);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.03);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .loader-dahlia {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body>
+  <div id="loaderOverlay" class="loader-overlay" aria-label="Loading KOB Hub">
+    <img src="./KOB-Dahlia-1254-transparent.png" alt="KOB Hub" class="loader-dahlia" />
+  </div>
+
   <iframe id="appFrame" title="KOB Hub" allow="camera; microphone"></iframe>
 
   <script>
@@ -43,7 +85,17 @@
       ? WEB_APP_URL + '?u=' + encodeURIComponent(userParam)
       : WEB_APP_URL;
 
-    document.getElementById('appFrame').src = frameSrc;
+    const appFrame = document.getElementById('appFrame');
+    const loaderOverlay = document.getElementById('loaderOverlay');
+
+    function hideLoader() {
+      if (loaderOverlay) {
+        loaderOverlay.classList.add('is-hidden');
+      }
+    }
+
+    appFrame.addEventListener('load', hideLoader);
+    appFrame.src = frameSrc;
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
